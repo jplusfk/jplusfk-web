@@ -142,8 +142,8 @@ autor:
   foto: /src/assets/uploads/platenna-vazba-detail.jpg
   foto_alt: Detail slepé ražby na plátěné vazbě
 vydavatelstvi:
-  nadpis: Vydavatelství J+FK
-  text: Adventní povídky jsou první knihou Františka Kreuzmanna. Vydává ji vydavatelství Jany Kreuzmannové J+FK.
+  nadpis: O vydavatelství J+FK
+  text: Adventní povídky Františka Kreuzmanna vydalo jako svou první publikaci v roce 2026 vydavatelství Jany Kreuzmannové – J+FK.
 kontakt:
   nadpis: Kontakt a objednávky
   nazev: Jana Kreuzmannová – J+FK
@@ -163,6 +163,6 @@ paticka:
   text: Všechna práva vyhrazena.
   tiraz: []
 seo:
-  title: Adventní povídky – František Kreuzmann   |   Vydavatelství J+FK
+  title: Adventní povídky – František Kreuzmann, vydavatelství J+FK
   description: 24 adventních povídek Františka Kreuzmanna s ilustracemi Petra Herolda a vlastní hudbou. 10 % z ceny každého výtisku jde na úhradu léčebných výloh Alfreda Strejčka.
-  og_image: ''
+  og_image: /src/assets/uploads/1200x630px_FK_Adventni_povidky.webp
