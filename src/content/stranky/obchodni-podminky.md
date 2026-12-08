@@ -21,13 +21,13 @@ Tyto obchodní podmínky upravují vztahy mezi prodávajícím a kupujícím př
 
 ## 3. Cena a platba
 
-1. Cena knihy je konečná a uvedená na webu a v potvrzení objednávky. 
-2. K ceně se připočítává poštovné podle zvoleného způsobu doručení: 
-a) Zásilkovna 99 Kč;
-b) osobní odběr 0 Kč.
-3. Kupující může zaplatit: 
-a) převodem na účet předem;
-b) v hotovosti při osobním převzetí.
+1. Cena knihy je konečná a je uvedena na webu a v potvrzení objednávky.
+2. K ceně se připočítává poštovné podle zvoleného způsobu doručení:
+    - Zásilkovna: 99 Kč,
+    - osobní odběr: zdarma.
+3. Kupující může zaplatit:
+    - převodem na účet předem,
+    - v hotovosti při osobním převzetí.
 4. Doklad o koupi zašle prodávající kupujícímu e-mailem nebo jej přiloží k zásilce.
 
 ## 4. Dodání

@@ -42,7 +42,7 @@ kniha:
       hodnota: 978-80-910092-0-1
   koupit_nadpis: Jak knihu získat
   koupit_text: |-
-    Knihu si můžete objednat přímo u vydavatelství přes formulář, e-mailem nebo telefonicky. 
+    Knihu si můžete objednat přímo u vydavatelství přes formulář, e-mailem nebo telefonicky.
 
     Cena knihy je **550 Kč**.
 
@@ -66,9 +66,9 @@ galerie:
     - foto: /src/assets/uploads/kniha-v-prebalu.jpg
       alt: Kniha v přebalu
     - foto: /src/assets/uploads/IMG_7958.webp
-      alt: ''
+      alt: Dvoustrana s ilustrací betlémské hvězdy nad zříceninou kostela
     - foto: /src/assets/uploads/IMG_7952.webp
-      alt: ''
+      alt: Dvoustrana s ilustrací muže s vánočním stromkem a začátkem povídky
     - foto: /src/assets/uploads/hrbety-knih.jpg
       alt: Hřbety knih s logem J+FK
 soundtrack:
@@ -97,7 +97,7 @@ soundtrack:
     - nazev: Amazon Music
       url: https://music.amazon.com/albums/B0HN51LPX4
       zobrazit: true
-    - nazev: Youtube Music
+    - nazev: YouTube Music
       url: https://music.youtube.com/playlist?list=OLAK5uy_mHLSYKV5bcjvTQxmq1-0fgGDebDGu_oq4
       zobrazit: true
     - nazev: Deezer

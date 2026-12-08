@@ -185,9 +185,13 @@ const jsonLd = {
               <ul class="listen__list">
                 {platformy.map((p) => (
                   <li>
-                    <a href={p.url} target="_blank" rel="noopener">
+                    <a class="ext-link" href={p.url} target="_blank" rel="noopener">
                       <span>{p.nazev}</span>
-                      <span aria-hidden="true">↗</span>
+                      <svg class="ext-link__icon" viewBox="0 0 28.3 28.3" aria-hidden="true" focusable="false">
+                        <path fill="currentColor" d="M25.2,14.2c-.9,0-1.7.8-1.7,1.7v7.6H4.8V4.8h7.5c.9,0,1.7-.8,1.7-1.7s-.8-1.7-1.7-1.7h-7.6c-1.8,0-3.3,1.5-3.3,3.3v18.9c0,1.8,1.5,3.3,3.3,3.3h18.9c1.8,0,3.3-1.5,3.3-3.3v-7.7c0-.9-.8-1.7-1.7-1.7Z" />
+                        <path fill="currentColor" d="M26.4,1.9c-.7-.7-.6-.5-8.1-.5s-2.2,3.4,0,3.4h2.7l-12.4,12.1c-1.1,1.1-.3,2.9,1.2,2.9s.2.5,13.7-12.7v2.9c0,2.2,3.4,2.2,3.4,0,0-7.5.2-7.4-.5-8.1Z" />
+                      </svg>
+                      <span class="sr-only">(otevře se v novém okně)</span>
                     </a>
                   </li>
                 ))}
@@ -224,32 +228,41 @@ const jsonLd = {
       {d.pomoc.zobrazit && (
         <section id="pomaha" class="section help">
           <div class="wrap help__in">
-            {d.pomoc.cislo && <p class="help__num" aria-hidden="true">{d.pomoc.cislo}</p>}
-            <div>
+            <div class="help__text">
               <h2>{d.pomoc.nadpis}</h2>
               <div class="prose" set:html={md(d.pomoc.text)} />
-              {d.pomoc.odkaz?.url && (
-                <a class="btn btn--ghost" href={d.pomoc.odkaz.url} {...(ext(d.pomoc.odkaz.url) ? { target: '_blank', rel: 'noopener' } : {})}>
-                  {d.pomoc.odkaz.text || 'Více informací'}
-                </a>
-              )}
-              {ucet && (ucet.cislo || iban) && (
-                <div class="account">
-                  <dl class="account__data">
-                    {ucet.nazev && (<div><dt>Účet</dt><dd>{ucet.nazev}</dd></div>)}
-                    {ucet.cislo && (<div><dt>Číslo účtu</dt><dd class="account__num">{ucet.cislo}</dd></div>)}
-                    {ucet.iban && (<div><dt>IBAN</dt><dd>{ucet.iban}</dd></div>)}
-                    {ucet.majitel && (<div><dt>Majitel účtu</dt><dd>{ucet.majitel}</dd></div>)}
-                  </dl>
-                  {qrSvg && (
-                    <figure class="account__qr">
-                      <div set:html={qrSvg} role="img" aria-label="QR kód pro platbu na transparentní účet" />
-                      <figcaption>QR Platba</figcaption>
-                    </figure>
-                  )}
-                </div>
-              )}
             </div>
+            {((ucet && (ucet.cislo || iban)) || d.pomoc.odkaz?.url) && (
+              <div class="help__aside">
+                {ucet && (ucet.cislo || iban) ? (
+                  <div class="account">
+                    <dl class="account__data">
+                      {ucet.nazev && (<div><dt>Účet</dt><dd>{ucet.nazev}</dd></div>)}
+                      {ucet.cislo && (<div><dt>Číslo účtu</dt><dd class="account__num">{ucet.cislo}</dd></div>)}
+                      {ucet.iban && (<div><dt>IBAN</dt><dd>{ucet.iban}</dd></div>)}
+                      {ucet.majitel && (<div><dt>Majitel účtu</dt><dd>{ucet.majitel}</dd></div>)}
+                    </dl>
+                    {qrSvg && (
+                      <figure class="account__qr">
+                        <div set:html={qrSvg} role="img" aria-label="QR kód pro platbu na transparentní účet" />
+                        <figcaption>QR Platba</figcaption>
+                      </figure>
+                    )}
+                    {d.pomoc.odkaz?.url && (
+                      <div class="account__cta">
+                        <a class="btn btn--primary" href={d.pomoc.odkaz.url} {...(ext(d.pomoc.odkaz.url) ? { target: '_blank', rel: 'noopener' } : {})}>
+                          {d.pomoc.odkaz.text || 'Více informací'}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                ) : d.pomoc.odkaz?.url && (
+                  <a class="btn btn--primary" href={d.pomoc.odkaz.url} {...(ext(d.pomoc.odkaz.url) ? { target: '_blank', rel: 'noopener' } : {})}>
+                    {d.pomoc.odkaz.text || 'Více informací'}
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -260,7 +273,7 @@ const jsonLd = {
           <div>
             <h2>{d.vydavatelstvi.nadpis}</h2>
             <div class="prose" set:html={md(d.vydavatelstvi.text)} />
-          <address class="card contact">
+          <address class="contact">
             <h3>{d.kontakt.nadpis}</h3>
             <p class="contact__name">{d.kontakt.nazev}</p>
             {d.kontakt.adresa && <p class="contact__addr">{d.kontakt.adresa}</p>}
