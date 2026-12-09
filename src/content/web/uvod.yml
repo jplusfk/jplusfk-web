@@ -81,11 +81,11 @@ soundtrack:
   foto_alt: ''
   interpreti:
     - jmeno: Michal Kostiuk
-      role: basklarinet, flétna, klarinet, sopran saxofon, tenor saxofon
+      role: / basklarinet, flétna, klarinet, sopran saxofon, tenor saxofon
     - jmeno: Alena Rokos Veretina
-      role: klávesy
+      role: / klávesy
     - jmeno: Jarmila Kostiuková
-      role: housle
+      role: / housle
   poslech_nadpis: Poslechněte si album
   platformy:
     - nazev: Spotify
