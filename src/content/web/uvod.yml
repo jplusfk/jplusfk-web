@@ -8,8 +8,8 @@ hero:
   tlacitko: Jak knihu získat
   cenovka:
     zobrazit: true
-    cena: '550'
-    puvodni: ''
+    cena: '490'
+    puvodni: DMC 550 Kč
     text: ''
 kniha:
   nadpis: O knize
@@ -44,7 +44,7 @@ kniha:
   koupit_text: |-
     Knihu si můžete objednat přímo u vydavatelství přes formulář, e-mailem nebo telefonicky.
 
-    Cena knihy je **550 Kč**.
+    Cena knihy je **490 Kč**.
 
     **Koupí knihy získáte:**
 
