@@ -6,6 +6,9 @@ import QRCode from 'qrcode';
 import Layout from '../layouts/Layout.astro';
 import logo from '../assets/logo.svg?raw';
 import Formular from '../components/Formular.astro';
+import AkceKarta from '../components/AkceKarta.astro';
+import AkceSkript from '../components/AkceSkript.astro';
+import { nactiAkce } from '../lib/akce';
 
 const entry = await getEntry('web', 'uvod');
 if (!entry) throw new Error('Chybí obsah src/content/web/uvod.yml');
@@ -14,6 +17,9 @@ const d = entry.data;
 const md = (s?: string) => (s ? (marked.parse(s, { async: false }) as string) : '');
 const ext = (url: string) => /^https?:\/\//.test(url);
 
+// Akce na úvodní stránce: nejbližší připravované, doplněné posledními proběhlými (celkem nejvýš 3)
+const { pripravovane, probehle } = await nactiAkce();
+const akceUvod = [...pripravovane, ...probehle].slice(0, 3);
 const platformy = d.soundtrack.platformy.filter((p) => p.zobrazit && p.url.trim());
 const ogSource = d.seo.og_image ?? d.hero.obalka;
 const og = ogSource ? await getImage({ src: ogSource, width: 1200, format: 'jpeg' }) : undefined;
@@ -26,21 +32,59 @@ const qrSvg = iban && ucet?.qr
   : undefined;
 const cenovka = d.hero.cenovka?.zobrazit && d.hero.cenovka.cena ? { ...d.hero.cenovka, cena: d.hero.cenovka.cena.replace(/\s*Kč\s*$/i, '') } : undefined;
 
+// Strukturovaná data pro vyhledávače (schema.org): kniha, vydavatelství a web.
+// Údaje se berou z obsahu webu, takže se po úpravě v administraci aktualizují samy.
+const param = (klic: string) =>
+  d.kniha.parametry.find((p) => p.nazev.toLowerCase().startsWith(klic) && !p.hodnota.includes('['))?.hodnota;
+const cena = cenovka?.cena.replace(/\s/g, '').match(/\d+/)?.[0]
+  ?? param('cena')?.replace(/\s/g, '').match(/\d+/)?.[0];
+const strany = param('rozsah')?.match(/\d+/)?.[0];
+const rok = param('vydání')?.match(/\b(?:19|20)\d{2}\b/)?.[0];
+const ilustrator = param('ilustrace');
+const isbn = param('isbn');
+const home = Astro.site?.href ?? 'https://jplusfk.cz/';
+const adresa = d.kontakt.adresa?.split('\n').map((r) => r.trim()).filter(Boolean);
+
+const vydavatel = {
+  '@type': 'Organization',
+  '@id': `${home}#vydavatelstvi`,
+  name: d.kontakt.nazev,
+  url: home,
+  ...(d.kontakt.email ? { email: d.kontakt.email } : {}),
+  ...(d.kontakt.telefon ? { telephone: d.kontakt.telefon.replace(/\s+/g, '') } : {}),
+  ...(d.kontakt.ico ? { identifier: { '@type': 'PropertyValue', propertyID: 'IČO', value: d.kontakt.ico } } : {}),
+  ...(adresa?.length
+    ? { address: { '@type': 'PostalAddress', streetAddress: adresa[0], addressLocality: adresa.slice(1).join(', '), addressCountry: 'CZ' } }
+    : {}),
+};
+
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Book',
-  name: d.hero.nazev,
-  author: { '@type': 'Person', name: d.hero.autor },
-  publisher: { '@type': 'Organization', name: d.kontakt.nazev, url: Astro.site?.href },
-  inLanguage: 'cs',
-  ...(() => {
-    const cena = cenovka?.cena.replace(/\s/g, '').match(/\d+/)?.[0] ?? d.kniha.parametry.find((p) => p.nazev.toLowerCase().includes('cena'))?.hodnota.replace(/\s/g, '').match(/\d+/)?.[0];
-    return cena ? { offers: { '@type': 'Offer', price: cena, priceCurrency: 'CZK', availability: 'https://schema.org/InStock' } } : {};
-  })(),
-  ...(ogUrl ? { image: ogUrl } : {}),
-  ...(d.kniha.parametry.find((p) => p.nazev.toLowerCase() === 'isbn' && !p.hodnota.includes('['))
-    ? { isbn: d.kniha.parametry.find((p) => p.nazev.toLowerCase() === 'isbn')!.hodnota }
-    : {}),
+  '@graph': [
+    {
+      '@type': 'Book',
+      '@id': `${home}#kniha`,
+      name: d.hero.nazev,
+      url: home,
+      description: d.seo.description,
+      author: { '@type': 'Person', name: d.hero.autor },
+      ...(ilustrator ? { illustrator: { '@type': 'Person', name: ilustrator } } : {}),
+      publisher: { '@id': `${home}#vydavatelstvi` },
+      inLanguage: 'cs',
+      bookFormat: 'https://schema.org/Hardcover',
+      bookEdition: '1. vydání',
+      genre: 'Povídky',
+      ...(strany ? { numberOfPages: Number(strany) } : {}),
+      ...(rok ? { datePublished: rok } : {}),
+      ...(isbn ? { isbn } : {}),
+      ...(ogUrl ? { image: ogUrl } : {}),
+      ...(cena
+        ? { offers: { '@type': 'Offer', price: cena, priceCurrency: 'CZK', availability: 'https://schema.org/InStock', url: `${home}#koupit`, seller: { '@id': `${home}#vydavatelstvi` } } }
+        : {}),
+    },
+    vydavatel,
+    { '@type': 'WebSite', '@id': `${home}#web`, url: home, name: d.seo.title, inLanguage: 'cs', publisher: { '@id': `${home}#vydavatelstvi` } },
+  ],
 };
 ---
 
@@ -225,6 +269,19 @@ const jsonLd = {
         </section>
       )}
 
+      {d.akce.zobrazit && akceUvod.length > 0 && (
+        <section id="akce" class="section events-home">
+          <div class="wrap">
+            <div class="events-home__head">
+              <h2>{d.akce.nadpis}</h2>
+              {d.akce.text && <div class="prose" set:html={md(d.akce.text)} />}
+            </div>
+            <ol class="events">{akceUvod.map((a) => <AkceKarta akce={a} />)}</ol>
+            <p class="events-home__more"><a class="btn btn--ghost" href="/akce/">Všechny akce a fotografie</a></p>
+          </div>
+        </section>
+      )}
+
       {d.pomoc.zobrazit && (
         <section id="pomaha" class="section help">
           <div class="wrap help__in">
@@ -291,6 +348,7 @@ const jsonLd = {
           )}
         </div>
       </section>
+    <AkceSkript />
     <script>
       document.querySelectorAll<HTMLElement>('.gallery').forEach((g) => {
         const track = g.querySelector<HTMLElement>('.gallery__track');

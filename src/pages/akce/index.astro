@@ -1,0 +1,42 @@
+---
+// Přehled akcí: nahoře připravované, pod nimi archiv proběhlých. Akce se přidávají v administraci (položka „Akce“).
+import { getEntry } from 'astro:content';
+import { marked } from 'marked';
+import Layout from '../../layouts/Layout.astro';
+import AkceKarta from '../../components/AkceKarta.astro';
+import AkceSkript from '../../components/AkceSkript.astro';
+import { nactiAkce } from '../../lib/akce';
+
+const d = (await getEntry('web', 'uvod'))!.data;
+const { pripravovane, probehle } = await nactiAkce();
+const nadpis = d.akce.stranka_nadpis;
+const uvod = d.akce.stranka_text
+  ?? `Autorská čtení Františka Kreuzmanna z knihy ${d.hero.nazev}: kde se můžete s autorem potkat a jak to vypadalo na akcích, které už proběhly. Děkujeme všem pořadatelům a partnerům.`;
+const popis = `Autorská čtení a akce s Františkem Kreuzmannem a knihou ${d.hero.nazev}: termíny, místa, fotografie a videa.`;
+---
+
+<Layout title={`${nadpis} | ${d.hero.nazev} – ${d.hero.autor}`} description={popis} path="/akce/">
+  <section class="section events-page">
+    <div class="wrap">
+      <p class="eyebrow back"><a href="/">← Zpět na úvod</a></p>
+      <h1>{nadpis}</h1>
+      <div class="prose events-page__intro" set:html={marked.parse(uvod, { async: false })} />
+
+      <section class="events-group" data-akce="pripravovane" aria-labelledby="pripravujeme">
+        <h2 id="pripravujeme">Připravujeme</h2>
+        {pripravovane.length > 0 && (
+          <ol class="events">{pripravovane.map((a) => <AkceKarta akce={a} />)}</ol>
+        )}
+        <p class="events-group__empty" data-prazdne hidden={pripravovane.length > 0}>
+          Další čtení právě domlouváme. Chcete autora pozvat i k vám? <a href="/#kontakt">Napište nám</a>.
+        </p>
+      </section>
+
+      <section class="events-group" data-akce="probehle" aria-labelledby="probehlo" hidden={probehle.length === 0}>
+        <h2 id="probehlo">Proběhlo</h2>
+        <ol class="events">{probehle.map((a) => <AkceKarta akce={a} />)}</ol>
+      </section>
+    </div>
+  </section>
+  <AkceSkript />
+</Layout>

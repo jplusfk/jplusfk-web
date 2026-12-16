@@ -1,6 +1,6 @@
 # jplusfk-web
 
-Jednostránkový web nakladatelství JplusFK o knize *Adventní povídky* (František Kreuzmann) a jejím soundtracku.
+Jednostránkový web nakladatelství J+FK o knize *Adventní povídky* (František Kreuzmann) a jejím soundtracku: **[jplusfk.cz](https://jplusfk.cz)**
 
 - **Obsah:** `src/content/web/uvod.yml` – upravuje se v administraci na `/admin/` (Sveltia CMS).
 - **Obrázky z administrace:** `src/assets/uploads/` – při sestavení se zmenší a převedou do WebP.

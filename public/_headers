@@ -1,0 +1,3 @@
+# Hlavičky pro Cloudflare: náhledy akcí nemají vyhledávače indexovat
+/akce/nahled/*
+  X-Robots-Tag: noindex, nofollow

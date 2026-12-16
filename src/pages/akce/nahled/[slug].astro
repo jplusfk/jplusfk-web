@@ -1,0 +1,14 @@
+---
+// Neveřejný náhled akce /akce/nahled/<název souboru>/: vzniká pro všechny akce, i nezveřejněné.
+// Nikam z webu na něj nevede odkaz, není v mapě webu a vyhledávače ho nemají indexovat.
+// V administraci se otevře přes menu u akce (odkaz na náhled).
+import { getCollection } from 'astro:content';
+import AkceDetail from '../../../components/AkceDetail.astro';
+
+export async function getStaticPaths() {
+  const akce = await getCollection('akce');
+  return akce.map((a) => ({ params: { slug: a.id }, props: { akce: a } }));
+}
+const { akce } = Astro.props;
+---
+<AkceDetail akce={akce} nahled />

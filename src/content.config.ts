@@ -95,6 +95,15 @@ const web = defineCollection({
             .default([]),
         })
         .default({ zobrazit: false, nadpis: 'Napsali o knize', polozky: [] }),
+      akce: z
+        .object({
+          zobrazit: z.boolean().default(true),
+          nadpis: z.string().default('Kde se potkat s autorem'),
+          text: z.string().optional(),
+          stranka_nadpis: z.string().default('Akce a autorská čtení'),
+          stranka_text: z.string().optional(),
+        })
+        .default({ zobrazit: true, nadpis: 'Kde se potkat s autorem', stranka_nadpis: 'Akce a autorská čtení' }),
       autor: z.object({
         zobrazit: z.boolean().default(true),
         nadpis: z.string(),
@@ -142,4 +151,30 @@ const stranky = defineCollection({
   }),
 });
 
-export const collections = { web, stranky };
+// Akce a autorská čtení: každý soubor ve složce src/content/akce je jedna akce s vlastní stránkou /akce/<název souboru>/.
+const akce = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/akce' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      zverejnit: z.boolean().default(true),
+      datum: z.coerce.date(),
+      cas: z.string().optional(),
+      misto: z.string(),
+      adresa: z.string().optional(),
+      mesto: z.string(),
+      perex: z.string().optional(),
+      pozvanka: z.string().optional(),
+      titulni_foto: image().optional(),
+      fotky: z.array(image()).default([]),
+      autor_fotek: z.string().optional(),
+      videa: z
+        .array(z.object({ nazev: z.string().optional(), soubor: z.string().optional(), youtube: z.string().optional() }))
+        .default([]),
+      partneri: z
+        .array(z.object({ nazev: z.string(), url: z.string().optional(), logo: image().optional() }))
+        .default([]),
+    }),
+});
+
+export const collections = { web, stranky, akce };

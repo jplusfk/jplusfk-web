@@ -1,0 +1,24 @@
+---
+// Web je statický, takže se „připravované“ a „proběhlé“ akce rozdělí při každém sestavení.
+// Tento skript to v prohlížeči podle dnešního data dorovná, i když se web mezitím nesestavil.
+---
+<script>
+  const dnes = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+  const pripravovane = document.querySelector<HTMLElement>('[data-akce="pripravovane"]');
+  const probehle = document.querySelector<HTMLElement>('[data-akce="probehle"]');
+  document.querySelectorAll<HTMLElement>('.event-card[data-datum]').forEach((k) => {
+    const probehla = (k.dataset.datum ?? '') < dnes;
+    const stav = k.querySelector<HTMLElement>('[data-stav]');
+    if (stav) stav.textContent = probehla ? 'Proběhlo' : 'Připravujeme';
+    k.classList.toggle('is-past', probehla);
+    // na stránce /akce/: proběhlou akci přesunout ze seznamu připravovaných na začátek archivu
+    if (probehla && pripravovane && probehle && pripravovane.contains(k)) {
+      probehle.querySelector('ol')?.prepend(k);
+      probehle.hidden = false;
+    }
+  });
+  if (pripravovane && !pripravovane.querySelector('.event-card')) {
+    pripravovane.querySelector('ol')?.remove();
+    pripravovane.querySelector<HTMLElement>('[data-prazdne]')?.removeAttribute('hidden');
+  }
+</script>

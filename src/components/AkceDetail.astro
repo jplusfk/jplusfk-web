@@ -1,0 +1,239 @@
+---
+// Stránka jedné akce: údaje, text, fotogalerie, videa a partneři. Obsah ze složky src/content/akce (administrace → Akce).
+// Používá ji veřejná stránka /akce/<akce>/ i neveřejný náhled /akce/nahled/<akce>/.
+import { getEntry, render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import OdkazVen from './OdkazVen.astro';
+import { type Akce, klic, datumDlouze, datumKratce, titulni, youtubeId, dnes } from '../lib/akce';
+
+interface Props { akce: Akce; nahled?: boolean }
+const { akce, nahled = false } = Astro.props;
+const a = akce.data;
+const { Content } = await render(akce);
+const d = (await getEntry('web', 'uvod'))!.data;
+const home = Astro.site?.href ?? 'https://jplusfk.cz/';
+const url = new URL(`/akce/${akce.id}/`, home).href;
+
+const kdy = `${datumDlouze(a.datum)}${a.cas ? `, ${a.cas}` : ''}`;
+const probehla = klic(a.datum) < dnes();
+const popis = a.perex ?? `${a.title}: ${datumKratce(a.datum)}, ${a.misto}, ${a.mesto}.`;
+
+// Fotky: náhledy do slideru + velká verze pro prohlížení na celé obrazovce
+const fotky = await Promise.all(
+  a.fotky.map(async (f, i) => ({
+    src: f,
+    velka: (await getImage({ src: f, width: 2000, format: 'webp' })).src,
+    alt: `${a.title}, ${a.mesto} ${datumKratce(a.datum)} – fotografie ${i + 1}`,
+  })),
+);
+const ogZdroj = titulni(akce);
+const og = ogZdroj ? await getImage({ src: ogZdroj, width: 1200, format: 'jpeg' }) : undefined;
+const ogUrl = og ? new URL(og.src, home).href : undefined;
+
+const videa = a.videa
+  .map((v) => ({ ...v, yt: youtubeId(v.youtube) }))
+  .filter((v) => v.soubor || v.yt);
+
+// Strukturovaná data: událost (schema.org Event)
+const zacatek = a.cas?.match(/^(\d{1,2})[:.](\d{2})/);
+const startDate = zacatek
+  ? `${klic(a.datum)}T${zacatek[1].padStart(2, '0')}:${zacatek[2]}:00+01:00`
+  : klic(a.datum);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: `${a.title} – ${a.mesto}`,
+  description: popis,
+  url,
+  startDate,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: {
+    '@type': 'Place',
+    name: a.misto,
+    address: { '@type': 'PostalAddress', streetAddress: a.adresa ?? a.misto, addressLocality: a.mesto, addressCountry: 'CZ' },
+  },
+  performer: { '@type': 'Person', name: d.hero.autor },
+  about: { '@id': `${home}#kniha` },
+  ...(a.partneri.length
+    ? { organizer: a.partneri.map((p) => ({ '@type': 'Organization', name: p.nazev, ...(p.url ? { url: p.url } : {}) })) }
+    : {}),
+  ...(ogUrl ? { image: ogUrl } : {}),
+};
+---
+
+<Layout
+  title={`${nahled ? 'Náhled: ' : ''}${a.title} – ${a.mesto} ${datumKratce(a.datum)} | ${d.kontakt.nazev}`}
+  description={popis}
+  path={`/akce/${akce.id}/`}
+  ogImage={ogUrl}
+  jsonLd={nahled ? undefined : jsonLd}
+  noindex={nahled}
+>
+  {nahled && (
+    <div class="preview-bar" role="status">
+      <div class="wrap preview-bar__in">
+        {a.zverejnit ? (
+          <p><strong>Náhled.</strong> Akce je zveřejněná: <a href={`/akce/${akce.id}/`}>otevřít veřejnou stránku</a>.</p>
+        ) : (
+          <p><strong>Náhled – zatím nezveřejněno.</strong> Stránku vidí jen ten, kdo zná tuto adresu. Zveřejníte ji v administraci přepínačem „Zveřejnit na webu“.</p>
+        )}
+      </div>
+    </div>
+  )}
+  <article>
+    <header class="section event-head">
+      <div class="wrap event-head__in">
+        {!nahled && <p class="eyebrow back"><a href="/akce/">← Všechny akce</a></p>}
+        <h1>{a.title}</h1>
+        <dl class="facts event-head__facts">
+          <div><dt>Kdy</dt><dd><time datetime={startDate}>{kdy}</time>{probehla && <span class="event-head__past"> (proběhlo)</span>}</dd></div>
+          <div><dt>Kde</dt><dd>{a.misto}{a.adresa && a.adresa !== a.mesto ? `, ${a.adresa}` : `, ${a.mesto}`}</dd></div>
+        </dl>
+        {a.perex && <p class="event-head__lead">{a.perex}</p>}
+        <div class="prose">
+          <Content />
+        </div>
+        {a.pozvanka && <p class="event-head__invite"><OdkazVen href={a.pozvanka}>Pozvánka na webu pořadatele</OdkazVen></p>}
+      </div>
+    </header>
+
+    {fotky.length > 0 && (
+      <section class="gallery gallery--event" aria-labelledby="fotky">
+        <div class="wrap gallery__head">
+          <h2 id="fotky">Fotografie</h2>
+          <div class="gallery__nav">
+            <button type="button" class="gallery__btn" data-dir="-1" aria-label="Předchozí fotka">←</button>
+            <button type="button" class="gallery__btn" data-dir="1" aria-label="Další fotka">→</button>
+          </div>
+        </div>
+        <ul class="gallery__track" tabindex="0" aria-label="Galerie, posouvejte do stran">
+          {fotky.map((f, i) => (
+            <li class="gallery__slide">
+              <a href={f.velka} class="gallery__open" data-index={i} aria-label={`Zvětšit fotografii ${i + 1}`}>
+                <Image src={f.src} alt={f.alt} widths={[400, 700, 1100]} sizes="(min-width: 56rem) 34rem, 80vw" loading={i < 3 ? 'eager' : 'lazy'} />
+              </a>
+            </li>
+          ))}
+        </ul>
+        {a.autor_fotek && <p class="wrap gallery__credit">Foto: {a.autor_fotek}</p>}
+        <dialog class="lightbox" aria-label="Fotografie">
+          <img class="lightbox__img" alt="" />
+          <button type="button" class="lightbox__btn lightbox__close" aria-label="Zavřít">×</button>
+          <button type="button" class="lightbox__btn lightbox__prev" aria-label="Předchozí fotka">←</button>
+          <button type="button" class="lightbox__btn lightbox__next" aria-label="Další fotka">→</button>
+        </dialog>
+      </section>
+    )}
+
+    {videa.length > 0 && (
+      <section class="section section--tint videos" aria-labelledby="videa">
+        <div class="wrap">
+          <h2 id="videa">Videa</h2>
+          <ul class="videos__list">
+            {videa.map((v) => (
+              <li>
+                <figure class="video">
+                  {v.soubor ? (
+                    <video controls playsinline preload="metadata" src={`${v.soubor}#t=0.1`} aria-label={v.nazev || 'Video z akce'} />
+                  ) : (
+                    <button type="button" class="video__yt" data-yt={v.yt} aria-label={`Přehrát video${v.nazev ? `: ${v.nazev}` : ''} (YouTube)`}>
+                      <img src={`https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg`} alt="" loading="lazy" />
+                      <span class="video__play" aria-hidden="true"></span>
+                    </button>
+                  )}
+                  {v.nazev && <figcaption>{v.nazev}</figcaption>}
+                </figure>
+              </li>
+            ))}
+          </ul>
+          {videa.some((v) => !v.soubor) && <p class="videos__note">Videa z YouTube se načtou až po kliknutí.</p>}
+        </div>
+      </section>
+    )}
+
+    {a.partneri.length > 0 && (
+      <section class="section partners" aria-labelledby="partneri">
+        <div class="wrap">
+          <h2 id="partneri">Partneři akce</h2>
+          <ul class="partners__list">
+            {a.partneri.map((p) => (
+              <li class="partner">
+                {p.logo && (
+                  p.url
+                    ? <a class="partner__logo" href={p.url} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><Image src={p.logo} alt="" height={80} densities={[1, 2]} /></a>
+                    : <span class="partner__logo"><Image src={p.logo} alt="" height={80} densities={[1, 2]} /></span>
+                )}
+                {p.url ? <OdkazVen href={p.url}>{p.nazev}</OdkazVen> : <span class="partner__name">{p.nazev}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <section class="section help event-book">
+      <div class="wrap event-book__in">
+        <div>
+          <h2>{d.hero.nazev}</h2>
+          <p>{d.seo.description}</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary" href="/#koupit">Jak knihu získat</a>
+          <a class="btn btn--ghost" href="/akce/">Další akce</a>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <script>
+    // Slider fotek
+    document.querySelectorAll<HTMLElement>('.gallery').forEach((g) => {
+      const track = g.querySelector<HTMLElement>('.gallery__track');
+      if (!track) return;
+      g.querySelectorAll<HTMLButtonElement>('.gallery__btn').forEach((b) =>
+        b.addEventListener('click', () => {
+          const slide = track.querySelector<HTMLElement>('.gallery__slide');
+          const step = slide ? slide.offsetWidth + 16 : track.clientWidth * 0.8;
+          track.scrollBy({ left: Number(b.dataset.dir) * step, behavior: 'smooth' });
+        }),
+      );
+    });
+
+    // Prohlížení fotek na celou obrazovku (Esc zavře, šipky listují)
+    const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
+    const odkazy = [...document.querySelectorAll<HTMLAnchorElement>('.gallery__open')];
+    if (dialog && odkazy.length) {
+      const img = dialog.querySelector<HTMLImageElement>('.lightbox__img')!;
+      let aktualni = 0;
+      const ukaz = (i: number) => {
+        aktualni = (i + odkazy.length) % odkazy.length;
+        img.src = odkazy[aktualni].href;
+        img.alt = odkazy[aktualni].querySelector('img')?.alt ?? '';
+      };
+      odkazy.forEach((o, i) => o.addEventListener('click', (e) => { e.preventDefault(); ukaz(i); dialog.showModal(); }));
+      dialog.querySelector('.lightbox__close')?.addEventListener('click', () => dialog.close());
+      dialog.querySelector('.lightbox__prev')?.addEventListener('click', () => ukaz(aktualni - 1));
+      dialog.querySelector('.lightbox__next')?.addEventListener('click', () => ukaz(aktualni + 1));
+      dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+      dialog.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') ukaz(aktualni - 1);
+        if (e.key === 'ArrowRight') ukaz(aktualni + 1);
+      });
+      if (odkazy.length < 2) dialog.querySelectorAll<HTMLElement>('.lightbox__prev, .lightbox__next').forEach((b) => (b.hidden = true));
+    }
+
+    // Přehrávač YouTube se načte až po kliknutí (do té doby jen náhledový obrázek)
+    document.querySelectorAll<HTMLButtonElement>('.video__yt').forEach((b) =>
+      b.addEventListener('click', () => {
+        const f = document.createElement('iframe');
+        f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
+        f.title = b.getAttribute('aria-label') ?? 'Video';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        b.replaceWith(f);
+      }),
+    );
+  </script>
+</Layout>

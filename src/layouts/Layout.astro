@@ -16,12 +16,15 @@ interface Props {
   jsonLd?: object;
   /** úvodní stránka: menu vede na kotvy na stejné stránce a v patičce je tiráž knihy */
   home?: boolean;
+  /** neveřejný náhled: vyhledávače stránku neindexují */
+  noindex?: boolean;
 }
-const { title, description, path, ogImage, ogType = 'website', jsonLd, home = false } = Astro.props;
+const { title, description, path, ogImage, ogType = 'website', jsonLd, home = false, noindex = false } = Astro.props;
 
 const entry = await getEntry('web', 'uvod');
 if (!entry) throw new Error('Chybí obsah src/content/web/uvod.yml');
 const d = entry.data;
+const maAkce = (await getCollection('akce', (a) => a.data.zverejnit)).length > 0;
 const pravni = (await getCollection('stranky')).sort((a, b) => a.data.poradi - b.data.poradi);
 
 const canonical = new URL(path, Astro.site).href;
@@ -37,6 +40,7 @@ const adresa = d.kontakt.adresa?.split('\n').map((r) => r.trim()).filter(Boolean
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -62,6 +66,7 @@ const adresa = d.kontakt.adresa?.split('\n').map((r) => r.trim()).filter(Boolean
         <nav aria-label="Hlavní">
           <a href={a('#kniha')}>O knize</a>
           <a href={a('#soundtrack')}>Soundtrack</a>
+          {maAkce && <a href="/akce/" aria-current={path.startsWith('/akce/') ? 'page' : undefined}>Akce</a>}
           {d.recenze.zobrazit && d.recenze.polozky.length > 0 && <a href={a('#recenze')}>Recenze</a>}
           {d.pomoc.zobrazit && <a href={a('#pomaha')}>Pomáhá</a>}
           <a href={a('#kontakt')}>Kontakt</a>

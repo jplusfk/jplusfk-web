@@ -1,0 +1,31 @@
+---
+// Karta akce v přehledu (stránka /akce/ a blok na úvodní stránce).
+import { Image } from 'astro:assets';
+import { type Akce, klic, datumKratce, titulni } from '../lib/akce';
+
+interface Props { akce: Akce; nadpis?: 'h2' | 'h3' }
+const { akce, nadpis = 'h3' } = Astro.props;
+const a = akce.data;
+const foto = titulni(akce);
+const H = nadpis;
+---
+
+<li class="event-card" data-datum={klic(a.datum)}>
+  <a class="event-card__link" href={`/akce/${akce.id}/`}>
+    <div class="event-card__img">
+      {foto ? (
+        <Image src={foto} alt="" widths={[400, 700]} sizes="(min-width: 56rem) 22rem, 90vw" />
+      ) : (
+        <span class="event-card__ph" aria-hidden="true">{a.mesto}</span>
+      )}
+    </div>
+    <div class="event-card__body">
+      <p class="event-card__meta">
+        <span class="event-card__state" data-stav></span>
+        <time datetime={klic(a.datum)}>{datumKratce(a.datum)}</time> · {a.mesto}
+      </p>
+      <H class="event-card__title">{a.title}</H>
+      <p class="event-card__place">{a.misto}</p>
+    </div>
+  </a>
+</li>

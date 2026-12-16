@@ -1,0 +1,12 @@
+---
+// Veřejná stránka akce /akce/<název souboru>/ (jen zveřejněné akce).
+import { getCollection } from 'astro:content';
+import AkceDetail from '../../components/AkceDetail.astro';
+
+export async function getStaticPaths() {
+  const akce = await getCollection('akce', (a) => a.data.zverejnit);
+  return akce.map((a) => ({ params: { slug: a.id }, props: { akce: a } }));
+}
+const { akce } = Astro.props;
+---
+<AkceDetail akce={akce} />

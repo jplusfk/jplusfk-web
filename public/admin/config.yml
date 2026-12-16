@@ -9,6 +9,11 @@ backend:
     uploadMedia: 'Nahrán obrázek {{path}}'
     deleteMedia: 'Smazán obrázek {{path}}'
 
+# Adresy nových stránek (např. akcí) bez diakritiky: „brodek-u-prerova“
+slug:
+  encoding: ascii
+  clean_accents: true
+
 site_url: https://jplusfk.cz
 display_url: https://jplusfk.cz
 logo_url: /admin/logo.svg
@@ -185,6 +190,18 @@ collections:
                   - { label: Médium / zdroj, name: zdroj, widget: string, required: false, hint: 'Např. iRozhlas, Lidové noviny, Databáze knih' }
                   - { label: Odkaz na celou recenzi, name: url, widget: string, required: false }
 
+          - label: Akce (blok na úvodní stránce a stránka /akce/)
+            name: akce
+            widget: object
+            collapsed: true
+            hint: 'Samotné akce se přidávají v levém menu v položce „Akce“.'
+            fields:
+              - { label: Zobrazit blok s akcemi na úvodní stránce, name: zobrazit, widget: boolean, default: true }
+              - { label: Nadpis bloku na úvodní stránce, name: nadpis, widget: string, default: Kde se potkat s autorem }
+              - { label: Text bloku na úvodní stránce, name: text, widget: markdown, required: false, buttons: [bold, italic, link], editor_components: [] }
+              - { label: Nadpis stránky Akce, name: stranka_nadpis, widget: string, default: Akce a autorská čtení }
+              - { label: Úvodní text stránky Akce, name: stranka_text, widget: markdown, required: false, buttons: [bold, italic, link], editor_components: [], hint: 'Prázdné = použije se výchozí text.' }
+
           - label: Slovo autora / O autorovi
             name: autor
             widget: object
@@ -284,3 +301,57 @@ collections:
           - { label: Platné od / poslední změna, name: aktualizace, widget: string, required: false, hint: 'Např. 26. 11. 2026' }
           - { label: Pořadí v patičce, name: poradi, widget: number, value_type: int, default: 0 }
           - { label: Text, name: body, widget: markdown }
+
+  - name: akce
+    label: Akce
+    label_singular: akci
+    icon: event
+    description: Autorská čtení a další akce. Každá akce má na webu vlastní stránku s fotkami, videi a partnery. Připravované akce se po svém datu samy přesunou mezi proběhlé.
+    folder: src/content/akce
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: '{{datum}}-{{mesto}}'
+    identifier_field: title
+    summary: '{{datum}} · {{mesto}} – {{title}}'
+    # Odkaz „zobrazit na webu“ u akce vede na náhled, který funguje i pro nezveřejněné akce
+    preview_path: 'akce/nahled/{{slug}}/'
+    sortable_fields:
+      fields: [datum, mesto, title]
+      default: { field: datum, direction: descending }
+    fields:
+      - { label: Název akce, name: title, widget: string, hint: 'Např. Adventní vyprávění s Františkem Kreuzmannem' }
+      - { label: Zveřejnit na webu, name: zverejnit, widget: boolean, default: true, hint: 'Vypnuto = akce se na webu nezobrazí. Po uložení (asi za minutu) ji uvidíte v náhledu: v menu ⋮ nahoře zvolte „Zobrazit na webu“, nebo otevřete jplusfk.cz/akce/nahled/ + název souboru akce.' }
+      - { label: Datum, name: datum, widget: datetime, time_format: false, format: 'YYYY-MM-DD', date_format: 'D. M. YYYY' }
+      - { label: Čas, name: cas, widget: string, required: false, hint: 'Např. 17:30 nebo 18:00–19:00' }
+      - { label: Místo, name: misto, widget: string, hint: 'Název místa, např. Muzeum umění a designu Benešov' }
+      - { label: Adresa, name: adresa, widget: string, required: false, hint: 'Ulice a město, např. Malé náměstí 74, Benešov' }
+      - { label: Město / obec, name: mesto, widget: string, hint: 'Ukazuje se na kartě akce a je součástí adresy stránky.' }
+      - { label: Krátký popis, name: perex, widget: text, required: false, hint: 'Jedna až dvě věty. Ukazuje se nahoře na stránce akce a ve vyhledávačích.' }
+      - { label: Text o akci, name: body, widget: markdown, required: false, buttons: [bold, italic, link, bulleted-list], editor_components: [] }
+      - { label: Odkaz na pozvánku pořadatele, name: pozvanka, widget: string, required: false, hint: 'Celá adresa stránky, např. https://…' }
+      - { label: Fotografie, name: fotky, widget: image, multiple: true, required: false, choose_url: false, hint: 'Můžete nahrát více fotek najednou. Pořadí lze měnit přetažením.' }
+      - { label: Titulní fotka (nepovinná), name: titulni_foto, widget: image, required: false, choose_url: false, hint: 'Ukazuje se na kartě akce. Prázdné = použije se první fotka z galerie.' }
+      - { label: Autor fotografií, name: autor_fotek, widget: string, required: false }
+      - label: Videa
+        name: videa
+        widget: list
+        label_singular: video
+        summary: '{{nazev}}'
+        required: false
+        hint: 'Krátká videa nahrajte jako MP4 (nejvýš 25 MB). Delší videa dejte na YouTube a vložte sem odkaz.'
+        fields:
+          - { label: Popisek videa, name: nazev, widget: string, required: false }
+          - { label: Videosoubor MP4, name: soubor, widget: file, required: false, choose_url: false, media_folder: /public/media/akce, public_folder: /media/akce, accept: 'video/mp4', max_file_size: 25000000 }
+          - { label: …nebo odkaz na YouTube, name: youtube, widget: string, required: false, hint: 'Např. https://youtu.be/…' }
+      - label: Partneři akce
+        name: partneri
+        widget: list
+        label_singular: partnera
+        summary: '{{nazev}}'
+        required: false
+        fields:
+          - { label: Název, name: nazev, widget: string }
+          - { label: Web partnera, name: url, widget: string, required: false, hint: 'Např. https://mudbenesov.cz/' }
+          - { label: Logo (nepovinné), name: logo, widget: image, required: false, choose_url: false, hint: 'Ideálně PNG nebo SVG s průhledným pozadím.' }
