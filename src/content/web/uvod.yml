@@ -9,7 +9,7 @@ hero:
   cenovka:
     zobrazit: true
     cena: '490'
-    puvodni: DMC 550 Kč
+    puvodni: ''
     text: ''
 kniha:
   nadpis: O knize
