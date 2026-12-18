@@ -12,6 +12,7 @@ fotky:
   - /src/assets/uploads/261202-fk_otrokovice-3.webp
   - /src/assets/uploads/261202-fk_otrokovice-1.webp
   - /src/assets/uploads/261202-fk_otrokovice-2.webp
+  - /src/assets/uploads/261202-fk_otrokovice_hudba.webp
 titulni_foto: /src/assets/uploads/fk_akce6_main_image_otrokovice.webp
 autor_fotek: ''
 videa: []
