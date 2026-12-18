@@ -4,7 +4,7 @@ zverejnit: true
 datum: 2026-12-02
 cas: '17:30'
 misto: farní kostel sv. Vojtěcha
-adresa: nám. 3. května 166
+adresa: nám. 3. května 166, Otrokovice
 mesto: Otrokovice
 perex: Autorské čtení Františka Kreuzmanna v otrokovickém kostele sv. Vojtěcha.
 pozvanka: ''
