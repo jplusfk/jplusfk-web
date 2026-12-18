@@ -18,7 +18,7 @@ videa: []
 partneri:
   - nazev: Farnost Otrokovice
     url: https://www.farnostotrokovice.cz/
-    logo: ''
+    logo: /src/assets/uploads/farnost_otrokovice.webp
 ---
 
 František Kreuzmann čte své příběhy ze života v komorní atmosféře při svíčkách. Vyprávění doplňovaly adventní písně za doprovodu cimbálu a kytar.
