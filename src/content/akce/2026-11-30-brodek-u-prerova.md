@@ -13,6 +13,9 @@ fotky:
   - /src/assets/uploads/261130_fk_brodek_u_prerova_3.webp
   - /src/assets/uploads/261130_fk_brodek_hudebni_doprovod2.webp
   - /src/assets/uploads/261130_fk_brodek_knihovna.webp
+  - /src/assets/uploads/261130_autogramiada_2.webp
+  - /src/assets/uploads/261130_autogramiada_1.webp
+  - /src/assets/uploads/261130_autogramiada_3.webp
 titulni_foto: /src/assets/uploads/fk_akce3_main_image_brodek.webp
 autor_fotek: ''
 videa: []
