@@ -11,7 +11,7 @@ pozvanka: https://www.brodekuprerova.cz/aktuality/masarykova-knihovna-adventni-v
 fotky:
   - /src/assets/uploads/261130_FK_BRODEK_U_PREROVA_1.webp
   - /src/assets/uploads/261130_FK_BRODEK_U_PREROVA_2.webp
-titulni_foto: ''
+titulni_foto: /src/assets/uploads/fk_akce3_main_image_brodek.webp
 autor_fotek: ''
 videa: []
 partneri:
@@ -23,4 +23,4 @@ partneri:
     logo: ''
 ---
 
-František Kreuzmann četl z Adventních povídek v sále Masarykovy knihovny v Brodku u Přerova.
+František Kreuzmann čte z Adventních povídek v sále Masarykovy knihovny v Brodku u Přerova.
