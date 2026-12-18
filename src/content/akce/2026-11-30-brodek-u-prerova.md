@@ -21,11 +21,11 @@ autor_fotek: ''
 videa: []
 partneri:
   - nazev: Masarykova knihovna Brodek u Přerova
-    url: ''
+    url: http://knihovna-kino-brodek.cz/
     logo: ''
   - nazev: Městys Brodek u Přerova
     url: https://www.brodekuprerova.cz/
-    logo: ''
+    logo: /src/assets/uploads/brodek_u_prerova_logo.webp
 ---
 
 Adventní čas plný příběhů, hudby a milých setkání. Nechyběla ani příležitost k osobnímu setkání, povídání a autogramiádě jeho nové knihy adventních příběhů. Celé odpoledne se neslo v příjemné, téměř sváteční atmosféře, která nám připomněla, že advent je především časem zastavení, sdílení a společných zážitků.
