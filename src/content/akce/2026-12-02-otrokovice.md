@@ -1,6 +1,6 @@
 ---
 title: Adventní vyprávění s Františkem Kreuzmannem
-zverejnit: false
+zverejnit: true
 datum: 2026-12-02
 cas: '17:30'
 misto: farní kostel sv. Vojtěcha
@@ -12,7 +12,7 @@ fotky:
   - /src/assets/uploads/261202-fk_otrokovice-3.webp
   - /src/assets/uploads/261202-fk_otrokovice-1.webp
   - /src/assets/uploads/261202-fk_otrokovice-2.webp
-titulni_foto: ''
+titulni_foto: /src/assets/uploads/fk_akce6_main_image_otrokovice.webp
 autor_fotek: ''
 videa: []
 partneri:
@@ -20,3 +20,5 @@ partneri:
     url: https://www.farnostotrokovice.cz/
     logo: ''
 ---
+
+František Kreuzmann čte své příběhy ze života v komorní atmosféře při svíčkách. Vyprávění doplňovaly adventní písně za doprovodu cimbálu a kytar.
