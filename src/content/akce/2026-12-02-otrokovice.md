@@ -2,21 +2,21 @@
 title: Adventní vyprávění s Františkem Kreuzmannem
 zverejnit: false
 datum: 2026-12-02
-cas: 17:30–18:30
-misto: Otrokovice
-adresa: Václavské nám. 811/4
+cas: '17:30'
+misto: farní kostel sv. Vojtěcha
+adresa: nám. 3. května 166
 mesto: Otrokovice
-perex: Autorské čtení Františka Kreuzmanna v olomoucké kavárně Amadeus Coffee & Wine v areálu Arcidiecézního muzea Olomouc s prodejem a autogramiádou knihy Adventních povídek.
-pozvanka: https://www.ado.cz/2026/11/10/adventni-vypraveni-autorske-cteni-z-povidek-herce-a-recitatora-frantiska-kreuzmanna/
+perex: Autorské čtení Františka Kreuzmanna v otrokovickém kostele sv. Vojtěcha.
+pozvanka: ''
 fotky:
-  - /src/assets/uploads/261203-fk_olomouc.webp
-titulni_foto: /src/assets/uploads/fk_akce4_main_image_olomouc.webp
+  - /src/assets/uploads/261202-fk_otrokovice-3.webp
+  - /src/assets/uploads/261202-fk_otrokovice-1.webp
+  - /src/assets/uploads/261202-fk_otrokovice-2.webp
+titulni_foto: ''
 autor_fotek: ''
 videa: []
 partneri:
-  - nazev: Olomoucká arcidiecéze
-    url: https://www.ado.cz/
+  - nazev: Farnost Otrokovice
+    url: https://www.farnostotrokovice.cz/
     logo: ''
 ---
-
-V útulném prostředí olomoucké kavárny Amadeus Coffee & Wine představil František Kreuzmann své Adventní povídky. Po čtení si návštěvníci mohli knihu koupit a nechat ji autorem podepsat.
