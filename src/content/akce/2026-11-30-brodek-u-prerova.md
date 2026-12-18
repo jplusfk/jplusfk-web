@@ -1,6 +1,6 @@
 ---
 title: Adventní vyprávění s Františkem Kreuzmannem
-zverejnit: false
+zverejnit: true
 datum: 2026-11-30
 cas: '17:30'
 misto: Masarykova knihovna, sál knihovny
